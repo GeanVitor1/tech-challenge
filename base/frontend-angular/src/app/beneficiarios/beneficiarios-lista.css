@@ -193,7 +193,8 @@ button.fantasma:hover:not(:disabled) {
 }
 
 .filtros .busca {
-  min-width: 15rem;
+  flex: 1 1 20rem;
+  min-width: 18rem;
 }
 
 .campo-busca {
@@ -215,7 +216,7 @@ button.fantasma:hover:not(:disabled) {
 .campo-busca input {
   width: 100%;
   min-width: 0;
-  padding-left: 2.3rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.4rem;
 }
 
 select,
