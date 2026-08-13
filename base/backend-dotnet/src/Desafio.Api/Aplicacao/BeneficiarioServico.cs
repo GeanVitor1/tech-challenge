@@ -14,6 +14,7 @@ public class BeneficiarioServico(AppDbContext db)
         int tamanho,
         StatusBeneficiario? status,
         Guid? planoId,
+        string? busca,
         CancellationToken cancellationToken)
     {
         var detalhes = new List<DetalheErro>();
@@ -34,6 +35,12 @@ public class BeneficiarioServico(AppDbContext db)
         }
 
         var consulta = db.Beneficiarios.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(busca))
+        {
+            consulta = consulta.Where(
+                b => EF.Functions.ILike(b.NomeCompleto, $"%{busca.Trim()}%"));
+        }
 
         if (status is not null)
         {

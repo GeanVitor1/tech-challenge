@@ -18,9 +18,10 @@ public class BeneficiariosController(BeneficiarioServico servico) : ControllerBa
         [FromQuery] int tamanho = 10,
         [FromQuery] StatusBeneficiario? status = null,
         [FromQuery(Name = "plano_id")] Guid? planoId = null,
+        [FromQuery] string? busca = null,
         CancellationToken cancellationToken = default)
     {
-        var lista = await servico.ListarAsync(pagina, tamanho, status, planoId, cancellationToken);
+        var lista = await servico.ListarAsync(pagina, tamanho, status, planoId, busca, cancellationToken);
 
         return Ok(ListaBeneficiariosResponse.De(lista));
     }

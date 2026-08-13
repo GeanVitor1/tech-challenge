@@ -28,6 +28,9 @@ conformidade com a `SPEC.md`.
 - Listagem de beneficiários com filtros de situação e plano combináveis, paginação
   (anterior/próxima e tamanho da página), nome do plano resolvido via `GET /planos` e ações
   de editar/excluir.
+- Busca por nome com debounce de 400ms, combinável com os demais filtros; no servidor, um
+  novo parâmetro opcional `busca` no `GET /beneficiarios` filtra por trecho do nome sem
+  diferenciar maiúsculas (`ILIKE`), com testes.
 - Formulário de cadastro e edição com validação no cliente (campos obrigatórios, CPF com 11
   dígitos, data de nascimento no passado), CPF bloqueado na edição e mensagens compreensíveis
   para os erros da API (`400`, `409`, `422`).

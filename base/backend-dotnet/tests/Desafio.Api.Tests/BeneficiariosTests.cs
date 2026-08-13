@@ -503,4 +503,56 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
         Assert.Equal(10, corpo.GetProperty("tamanho").GetInt32());
         Assert.Equal(25, corpo.GetProperty("total").GetInt32());
     }
+
+    [Fact]
+    public async Task Listar_deve_buscar_por_trecho_do_nome_sem_diferenciar_maiusculas()
+    {
+        await Client.PostAsync("/beneficiarios", Http.Json(CorpoDeCriacao("52998224725")));
+        await Client.PostAsync("/beneficiarios", Http.Json(new
+        {
+            NomeCompleto = "Joao Carlos Souza",
+            Cpf = "71428793860",
+            DataNascimento = "1990-05-12",
+            PlanoId = Planos.Bronze
+        }));
+
+        var corpo = await (await Client.GetAsync("/beneficiarios?busca=MARIA")).CorpoAsync();
+
+        Assert.Equal(1, corpo.GetProperty("total").GetInt32());
+        Assert.Equal(
+            "Maria Aparecida da Silva",
+            corpo.GetProperty("dados")[0].GetProperty("nome_completo").GetString());
+    }
+
+    [Fact]
+    public async Task Listar_deve_combinar_busca_com_os_filtros()
+    {
+        await Client.PostAsync("/beneficiarios", Http.Json(CorpoDeCriacao("52998224725")));
+        await Client.PostAsync("/beneficiarios", Http.Json(new
+        {
+            NomeCompleto = "Marcos Pereira",
+            Cpf = "71428793860",
+            DataNascimento = "1990-05-12",
+            PlanoId = Planos.Prata
+        }));
+
+        var corpo = await (await Client.GetAsync(
+            $"/beneficiarios?busca=ma&plano_id={Planos.Prata}")).CorpoAsync();
+
+        Assert.Equal(1, corpo.GetProperty("total").GetInt32());
+        Assert.Equal(
+            "Marcos Pereira",
+            corpo.GetProperty("dados")[0].GetProperty("nome_completo").GetString());
+    }
+
+    [Fact]
+    public async Task Listar_com_busca_sem_resultado_deve_devolver_total_zero()
+    {
+        await fixture.SemearBeneficiariosAsync(3);
+
+        var corpo = await (await Client.GetAsync("/beneficiarios?busca=naoexiste")).CorpoAsync();
+
+        Assert.Equal(0, corpo.GetProperty("total").GetInt32());
+        Assert.Equal(0, corpo.GetProperty("dados").GetArrayLength());
+    }
 }

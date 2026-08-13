@@ -10,6 +10,7 @@ export interface FiltrosBeneficiarios {
   tamanho: number;
   status?: string;
   planoId?: string;
+  busca?: string;
 }
 
 /**
@@ -31,6 +32,10 @@ export class BeneficiarioServico {
 
     if (filtros.planoId) {
       params = params.set('plano_id', filtros.planoId);
+    }
+
+    if (filtros.busca) {
+      params = params.set('busca', filtros.busca);
     }
 
     return this.http.get<EnvelopeBeneficiarios>(`${this.base}/beneficiarios`, { params });

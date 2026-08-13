@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { mensagemDeErro } from '../nucleo/api';
 import { Plano } from '../planos/plano';
@@ -33,6 +34,10 @@ export class BeneficiariosLista {
 
   protected readonly filtroStatus = signal('');
   protected readonly filtroPlano = signal('');
+  protected readonly buscaDigitada = signal('');
+  protected readonly filtroBusca = signal('');
+
+  private readonly buscaDebounce = new Subject<string>();
 
   protected readonly formularioAberto = signal(false);
   protected readonly editando = signal<Beneficiario | null>(null);
@@ -45,6 +50,20 @@ export class BeneficiariosLista {
     this.carregarPlanos();
     this.carregar();
     this.carregarSituacoes();
+
+    // A busca dispara a listagem 400ms após o usuário parar de digitar, evitando uma
+    // requisição por tecla; valores repetidos (mesma busca) não disparam nova consulta.
+    this.buscaDebounce
+      .pipe(
+        debounceTime(400),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe((busca) => {
+        this.filtroBusca.set(busca.trim());
+        this.pagina.set(1);
+        this.carregar();
+      });
   }
 
   protected carregarPlanos(): void {
@@ -88,7 +107,8 @@ export class BeneficiariosLista {
         pagina: this.pagina(),
         tamanho: this.tamanho(),
         status: this.filtroStatus() || undefined,
-        planoId: this.filtroPlano() || undefined
+        planoId: this.filtroPlano() || undefined,
+        busca: this.filtroBusca() || undefined
       })
       .pipe(takeUntilDestroyed())
       .subscribe({
@@ -112,12 +132,21 @@ export class BeneficiariosLista {
   protected limparFiltros(): void {
     this.filtroStatus.set('');
     this.filtroPlano.set('');
+    this.buscaDigitada.set('');
+    this.filtroBusca.set('');
     this.pagina.set(1);
     this.carregar();
   }
 
   protected temFiltroAtivo(): boolean {
-    return this.filtroStatus() !== '' || this.filtroPlano() !== '';
+    return this.filtroStatus() !== '' || this.filtroPlano() !== '' || this.filtroBusca() !== '';
+  }
+
+  protected aoDigitarBusca(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+
+    this.buscaDigitada.set(valor);
+    this.buscaDebounce.next(valor);
   }
 
   protected irPara(paginaNova: number): void {

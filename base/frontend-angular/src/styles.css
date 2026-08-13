@@ -9,6 +9,9 @@
 :root {
   --fundo: #f3f5f7;
   --superficie: #ffffff;
+  --superficie-suave: #f8fafb;
+  --superficie-elevada: #fbfcfd;
+  --hover: #f1f3f6;
   --borda: #e3e7ec;
   --borda-forte: #ccd3db;
   --texto: #171b21;
@@ -17,11 +20,19 @@
   --acento: #0f766e;
   --acento-escuro: #0b5f59;
   --acento-suave: #e4f1ef;
+  --acento-suave-texto: #0b5f59;
   --perigo: #c23b33;
   --perigo-escuro: #a02e27;
   --perigo-suave: #fdf0ef;
-  --aviso: #b45309;
-  --aviso-suave: #fdf3e7;
+  --verde-bg: #e7f6ec;
+  --verde-texto: #18794e;
+  --azul-bg: #eaf2fd;
+  --azul-texto: #1d5f9c;
+  --neutro-bg: #eef0f3;
+  --neutro-texto: #57606e;
+  --esqueleto-base: #eef0f3;
+  --esqueleto-brilho: #f7f8fa;
+  --foco-anel: rgba(15, 118, 110, 0.18);
   --lateral: #10151b;
   --lateral-borda: #1d252e;
   --lateral-texto: #aeb7c2;
@@ -30,6 +41,37 @@
   --raio-controle: 9px;
   --sombra-cartao: 0 1px 2px rgba(16, 21, 27, 0.04), 0 6px 24px rgba(16, 21, 27, 0.05);
   --sombra-flutuante: 0 12px 32px rgba(16, 21, 27, 0.16);
+}
+
+:root[data-tema='escuro'] {
+  --fundo: #0d1218;
+  --superficie: #141a21;
+  --superficie-suave: #1a2129;
+  --superficie-elevada: #1c242d;
+  --hover: #202933;
+  --borda: #232c36;
+  --borda-forte: #35414e;
+  --texto: #e8ecf1;
+  --texto-suave: #9aa5b1;
+  --texto-fraco: #6d7886;
+  --acento: #14b8a6;
+  --acento-escuro: #0d9488;
+  --acento-suave: rgba(45, 212, 191, 0.14);
+  --acento-suave-texto: #5eead4;
+  --perigo: #e5484d;
+  --perigo-escuro: #f87171;
+  --perigo-suave: rgba(229, 72, 77, 0.14);
+  --verde-bg: rgba(52, 211, 153, 0.14);
+  --verde-texto: #4ade80;
+  --azul-bg: rgba(96, 165, 250, 0.14);
+  --azul-texto: #60a5fa;
+  --neutro-bg: #232b35;
+  --neutro-texto: #9aa5b1;
+  --esqueleto-base: #1c242d;
+  --esqueleto-brilho: #232c36;
+  --foco-anel: rgba(20, 184, 166, 0.28);
+  --sombra-cartao: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.3);
+  --sombra-flutuante: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -54,7 +96,7 @@ body {
 
 ::selection {
   background: var(--acento-suave);
-  color: var(--acento-escuro);
+  color: var(--acento-suave-texto);
 }
 
 ::-webkit-scrollbar {
@@ -63,7 +105,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd2db;
+  background: var(--borda-forte);
   border-radius: 999px;
   border: 2px solid var(--fundo);
 }

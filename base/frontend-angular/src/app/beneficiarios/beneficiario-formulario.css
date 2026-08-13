@@ -1,5 +1,5 @@
 form {
-  background: #f8fafb;
+  background: var(--superficie-suave);
   border: 1px solid var(--borda);
   border-radius: var(--raio-cartao);
   padding: 1.4rem 1.5rem;
@@ -46,7 +46,7 @@ form {
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   background: var(--acento-suave);
-  color: var(--acento-escuro);
+  color: var(--acento-suave-texto);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -73,6 +73,7 @@ label {
 
 input,
 select {
+  width: 100%;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--borda-forte);
   border-radius: var(--raio-controle);
@@ -92,13 +93,18 @@ input:focus,
 select:focus {
   outline: none;
   border-color: var(--acento);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+  box-shadow: 0 0 0 3px var(--foco-anel);
 }
 
 input:disabled {
-  background: #eef0f3;
+  background: var(--neutro-bg);
   color: var(--texto-suave);
   cursor: not-allowed;
+}
+
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .dica {
@@ -119,7 +125,7 @@ input:disabled {
   gap: 0.6rem;
   margin: 0;
   padding: 0.75rem 0.95rem;
-  border: 1px solid #f0c9c7;
+  border: 1px solid var(--perigo-suave);
   border-radius: var(--raio-controle);
   background: var(--perigo-suave);
   color: var(--perigo);
@@ -157,7 +163,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #f1f3f6;
+  background: var(--hover);
 }
 
 button:active:not(:disabled) {
@@ -176,7 +182,7 @@ button.fantasma {
 }
 
 button.fantasma:hover:not(:disabled) {
-  background: #eceff2;
+  background: var(--hover);
 }
 
 button[type='submit'] {
