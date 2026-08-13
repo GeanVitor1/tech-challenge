@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
@@ -19,6 +19,7 @@ import { BeneficiarioServico } from './beneficiario-servico';
 export class BeneficiariosLista {
   private readonly servico = inject(BeneficiarioServico);
   private readonly planoServico = inject(PlanoServico);
+  private readonly destruir = inject(DestroyRef);
 
   protected readonly beneficiarios = signal<Beneficiario[]>([]);
   protected readonly planos = signal<Plano[]>([]);
@@ -57,7 +58,7 @@ export class BeneficiariosLista {
       .pipe(
         debounceTime(400),
         distinctUntilChanged(),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destruir)
       )
       .subscribe((busca) => {
         this.filtroBusca.set(busca.trim());
@@ -69,7 +70,7 @@ export class BeneficiariosLista {
   protected carregarPlanos(): void {
     this.planoServico
       .listar()
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (planos) => this.planos.set(planos),
         error: (resposta: HttpErrorResponse) => {
@@ -83,7 +84,7 @@ export class BeneficiariosLista {
   protected carregarSituacoes(): void {
     this.servico
       .listar({ pagina: 1, tamanho: 1, status: 'ATIVO' })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (envelope) => this.ativos.set(envelope.total),
         error: () => this.ativos.set(null)
@@ -91,7 +92,7 @@ export class BeneficiariosLista {
 
     this.servico
       .listar({ pagina: 1, tamanho: 1, status: 'INATIVO' })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (envelope) => this.inativos.set(envelope.total),
         error: () => this.inativos.set(null)
@@ -110,7 +111,7 @@ export class BeneficiariosLista {
         planoId: this.filtroPlano() || undefined,
         busca: this.filtroBusca() || undefined
       })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (envelope) => {
           this.beneficiarios.set(envelope.dados);
@@ -222,7 +223,7 @@ export class BeneficiariosLista {
     // permanece e o motivo aparece na tela.
     this.servico
       .excluir(beneficiario.id)
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: () => {
           this.mostrarAviso('Beneficiário excluído.', 'sucesso');

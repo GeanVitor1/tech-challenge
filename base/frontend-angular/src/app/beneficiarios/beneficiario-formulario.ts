@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -65,6 +65,7 @@ function formatarCpf(digitos: string): string {
 })
 export class BeneficiarioFormulario {
   private readonly servico = inject(BeneficiarioServico);
+  private readonly destruir = inject(DestroyRef);
 
   /** Beneficiário em edição; null quando é cadastro. */
   readonly beneficiario = input<Beneficiario | null>(null);
@@ -162,7 +163,7 @@ export class BeneficiarioFormulario {
           plano_id: planoId
         });
 
-    requisicao.pipe(takeUntilDestroyed()).subscribe({
+    requisicao.pipe(takeUntilDestroyed(this.destruir)).subscribe({
       next: () => this.salvo.emit(),
       error: (resposta: HttpErrorResponse) => {
         this.erro.set(mensagemDeErro(resposta));
