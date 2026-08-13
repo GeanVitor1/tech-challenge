@@ -127,8 +127,8 @@ button.fantasma:hover:not(:disabled) {
 }
 
 .metrica-icone.inativo {
-  background: var(--neutro-bg);
-  color: var(--neutro-texto);
+  background: var(--perigo-suave);
+  color: var(--perigo);
 }
 
 .metrica-icone.plano {
@@ -163,23 +163,6 @@ button.fantasma:hover:not(:disabled) {
   background: var(--superficie-suave);
   border: 1px solid var(--borda);
   border-radius: var(--raio-cartao);
-}
-
-.filtros-titulo {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-right: auto;
-  align-self: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--texto);
-}
-
-.filtros-titulo svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--texto-suave);
 }
 
 .filtros label {
@@ -337,8 +320,8 @@ th {
 }
 
 .situacao.inativa {
-  background: var(--neutro-bg);
-  color: var(--neutro-texto);
+  background: var(--perigo-suave);
+  color: var(--perigo);
 }
 
 .plano-chip {
