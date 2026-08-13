@@ -20,7 +20,9 @@ export interface ErroDaApi {
  * Traduz a resposta de erro da API em uma frase para a tela.
  *
  * A API sempre devolve `{ erro, mensagem, detalhes }`, então dá para aproveitar o campo
- * recusado em vez de mostrar um "algo deu errado" genérico.
+ * recusado em vez de mostrar um "algo deu errado" genérico. As regras do contrato são
+ * traduzidas para frases compreensíveis; o que não tiver tradução cai no formato cru
+ * `campo (regra)`.
  */
 export function mensagemDeErro(resposta: HttpErrorResponse): string {
   if (resposta.status === 0) {
@@ -34,9 +36,48 @@ export function mensagemDeErro(resposta: HttpErrorResponse): string {
   }
 
   if (corpo.detalhes?.length) {
-    const campos = corpo.detalhes.map((d) => `${d.campo} (${d.regra})`).join(', ');
+    const campos = corpo.detalhes
+      .map((d) => traduzir(d.campo, d.regra))
+      .join('; ');
+
     return `${corpo.mensagem}: ${campos}`;
   }
 
   return corpo.mensagem;
 }
+
+/** Traduz um par campo/regra do contrato de erro em uma frase compreensível. */
+function traduzir(campo: string, regra: string): string {
+  const rotulo = ROTULOS_DE_CAMPO[campo] ?? campo;
+  const texto = TEXTOS_DE_REGRA[regra];
+
+  if (!texto) {
+    return `${rotulo} (${regra})`;
+  }
+
+  return `${rotulo} ${texto}`;
+}
+
+const ROTULOS_DE_CAMPO: Record<string, string> = {
+  nome_completo: 'Nome completo',
+  cpf: 'CPF',
+  data_nascimento: 'Data de nascimento',
+  plano_id: 'Plano',
+  status: 'Situação',
+  nome: 'Nome do plano',
+  codigo_registro_ans: 'Código ANS',
+  pagina: 'Página',
+  tamanho: 'Tamanho da página'
+};
+
+const TEXTOS_DE_REGRA: Record<string, string> = {
+  obrigatorio: 'é obrigatório.',
+  tamanho_invalido: 'está com tamanho inválido.',
+  formato_invalido: 'está com formato inválido.',
+  cpf_invalido: 'é inválido.',
+  futura: 'precisa ser uma data no passado.',
+  duplicado: 'já está em uso.',
+  inexistente: 'não existe.',
+  congelado: 'está congelado para alteração; apenas a situação pode mudar.',
+  invalido: 'é inválido.'
+};

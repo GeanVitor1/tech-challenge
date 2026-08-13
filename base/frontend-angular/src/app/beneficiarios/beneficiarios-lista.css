@@ -573,6 +573,92 @@ button.pagina-numero.atual:hover {
   width: 8px;
 }
 
+.modal-exclusao {
+  width: min(26rem, 100%);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  padding: 1.5rem;
+}
+
+.exclusao-conteudo {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.exclusao-icone {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--perigo-suave);
+  color: var(--perigo);
+}
+
+.exclusao-icone svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.exclusao-conteudo h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.exclusao-conteudo p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.exclusao-conteudo p strong {
+  color: var(--texto);
+}
+
+.exclusao-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.9rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+button.perigo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--perigo);
+  border-color: var(--perigo);
+  color: #fff;
+}
+
+button.perigo:hover:not(:disabled) {
+  background: var(--perigo-escuro);
+  border-color: var(--perigo-escuro);
+}
+
+.carregando-ponto {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes esmaecer {
   from {
     opacity: 0;

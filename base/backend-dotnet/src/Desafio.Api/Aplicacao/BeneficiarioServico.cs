@@ -38,8 +38,11 @@ public class BeneficiarioServico(AppDbContext db)
 
         if (!string.IsNullOrWhiteSpace(busca))
         {
+            // ILIKE trata % e _ como coringas; o escape torna a busca literal para que
+            // digitar "%" ou "_" procure exatamente esse texto em vez de tudo.
+            var termo = EscaparCoringas(busca.Trim());
             consulta = consulta.Where(
-                b => EF.Functions.ILike(b.NomeCompleto, $"%{busca.Trim()}%"));
+                b => EF.Functions.ILike(b.NomeCompleto, $"%{termo}%", "\\"));
         }
 
         if (status is not null)
@@ -135,6 +138,12 @@ public class BeneficiarioServico(AppDbContext db)
         beneficiario.Excluir();
         await SalvarAsync(cancellationToken);
     }
+
+    private static string EscaparCoringas(string valor) =>
+        valor
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
 
     private static bool AlteraDadosCadastrais(
         Beneficiario atual,

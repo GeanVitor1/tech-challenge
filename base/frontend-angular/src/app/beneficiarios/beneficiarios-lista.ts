@@ -42,6 +42,8 @@ export class BeneficiariosLista {
 
   protected readonly formularioAberto = signal(false);
   protected readonly editando = signal<Beneficiario | null>(null);
+  protected readonly exclusao = signal<Beneficiario | null>(null);
+  protected readonly excluindo = signal(false);
 
   protected readonly aviso = signal<{ texto: string; tipo: 'sucesso' | 'erro' } | null>(null);
 
@@ -202,7 +204,9 @@ export class BeneficiariosLista {
 
   @HostListener('document:keydown.escape')
   protected fecharAoPressionarEscape(): void {
-    if (this.formularioAberto()) {
+    if (this.exclusao()) {
+      this.fecharConfirmacaoExclusao();
+    } else if (this.formularioAberto()) {
       this.fecharFormulario();
     }
   }
@@ -219,12 +223,23 @@ export class BeneficiariosLista {
     this.carregarSituacoes();
   }
 
-  protected excluir(beneficiario: Beneficiario): void {
+  protected abrirConfirmacaoExclusao(beneficiario: Beneficiario): void {
     this.erroDeAcao.set(null);
+    this.exclusao.set(beneficiario);
+  }
 
-    if (!window.confirm(`Excluir ${beneficiario.nome_completo}? A exclusão é definitiva.`)) {
+  protected fecharConfirmacaoExclusao(): void {
+    this.exclusao.set(null);
+    this.excluindo.set(false);
+  }
+
+  protected confirmarExclusao(): void {
+    const beneficiario = this.exclusao();
+    if (!beneficiario || this.excluindo()) {
       return;
     }
+
+    this.excluindo.set(true);
 
     // O item só sai da lista depois da resposta de sucesso; se o DELETE falhar, ele
     // permanece e o motivo aparece na tela.
@@ -233,11 +248,13 @@ export class BeneficiariosLista {
       .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: () => {
+          this.fecharConfirmacaoExclusao();
           this.mostrarAviso('Beneficiário excluído.', 'sucesso');
           this.carregar();
           this.carregarSituacoes();
         },
         error: (resposta: HttpErrorResponse) => {
+          this.excluindo.set(false);
           this.erroDeAcao.set(mensagemDeErro(resposta));
           this.mostrarAviso(mensagemDeErro(resposta), 'erro');
         }

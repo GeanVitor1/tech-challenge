@@ -449,6 +449,8 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
     [InlineData("pagina=-1&tamanho=10")]
     [InlineData("pagina=1&tamanho=0")]
     [InlineData("pagina=1&tamanho=101")]
+    [InlineData("pagina=abc&tamanho=10")]
+    [InlineData("pagina=1&tamanho=abc")]
     public async Task Listar_com_paginacao_invalida_deve_devolver_400(string query)
     {
         var resposta = await Client.GetAsync($"/beneficiarios?{query}");
@@ -554,5 +556,27 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
 
         Assert.Equal(0, corpo.GetProperty("total").GetInt32());
         Assert.Equal(0, corpo.GetProperty("dados").GetArrayLength());
+    }
+
+    // ILIKE trata % e _ como coringas; a busca precisa procurar o texto literal para que
+    // digitar um desses caracteres não devolva tudo.
+    [Fact]
+    public async Task Listar_com_porcentagem_na_busca_deve_procurar_texto_literal()
+    {
+        await fixture.SemearBeneficiariosAsync(3);
+
+        var corpo = await (await Client.GetAsync("/beneficiarios?busca=%25")).CorpoAsync();
+
+        Assert.Equal(0, corpo.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
+    public async Task Listar_com_underline_na_busca_deve_procurar_texto_literal()
+    {
+        await fixture.SemearBeneficiariosAsync(3);
+
+        var corpo = await (await Client.GetAsync("/beneficiarios?busca=_0001")).CorpoAsync();
+
+        Assert.Equal(0, corpo.GetProperty("total").GetInt32());
     }
 }

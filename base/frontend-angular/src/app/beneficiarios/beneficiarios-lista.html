@@ -183,7 +183,7 @@
                     <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                   </svg>
                 </button>
-                <button type="button" class="icone perigoso" title="Excluir" aria-label="Excluir {{ beneficiario.nome_completo }}" (click)="excluir(beneficiario)">
+                <button type="button" class="icone perigoso" title="Excluir" aria-label="Excluir {{ beneficiario.nome_completo }}" (click)="abrirConfirmacaoExclusao(beneficiario)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
                   </svg>
@@ -251,6 +251,34 @@
     <p class="aviso erro">{{ erroDeAcao() }}</p>
   }
 </section>
+
+@if (exclusao(); as beneficiarioExcluido) {
+  <div class="fundo-modal" (click)="fecharConfirmacaoExclusao()">
+    <div class="modal modal-exclusao" role="dialog" aria-modal="true" aria-labelledby="titulo-exclusao" (click)="$event.stopPropagation()">
+      <div class="exclusao-conteudo">
+        <span class="exclusao-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+          </svg>
+        </span>
+        <h3 id="titulo-exclusao">Excluir beneficiário</h3>
+        <p>
+          Deseja realmente excluir <strong>{{ beneficiarioExcluido.nome_completo }}</strong>?
+          Esta ação é definitiva e não poderá ser desfeita.
+        </p>
+        <div class="exclusao-acoes">
+          <button type="button" class="fantasma" (click)="fecharConfirmacaoExclusao()">Cancelar</button>
+          <button type="button" class="perigo" [disabled]="excluindo()" (click)="confirmarExclusao()">
+            @if (excluindo()) {
+              <span class="carregando-ponto" aria-hidden="true"></span>
+            }
+            {{ excluindo() ? 'Excluindo...' : 'Excluir' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
 
 @if (aviso(); as avisoAtual) {
   <div class="aviso-toast" [class.erro]="avisoAtual.tipo === 'erro'" role="status">

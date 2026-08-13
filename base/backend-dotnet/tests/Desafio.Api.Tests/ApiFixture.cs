@@ -54,6 +54,18 @@ public sealed class ApiFixture : IAsyncLifetime
         await _postgres.DisposeAsync();
     }
 
+    /// <summary>
+    /// Pausa o PostgreSQL temporariamente, para cenários de banco indisponível (ex.: /health
+    /// com 503). Retome com <see cref="RetomarBancoAsync"/> — de preferência em um finally.
+    ///
+    /// Pausar congela os processos do container sem reiniciá-lo: a porta mapeada não muda e
+    /// a string de conexão das demais requisições continua válida (ao contrário de parar e
+    /// subir de novo, que reatribui a porta).
+    /// </summary>
+    public Task PausarBancoAsync() => _postgres.PauseAsync();
+
+    public Task RetomarBancoAsync() => _postgres.UnpauseAsync();
+
     public async Task UsarBancoAsync(Func<AppDbContext, Task> acao)
     {
         using var escopo = _fabrica.Services.CreateScope();

@@ -30,18 +30,22 @@ conformidade com a `SPEC.md`.
   de editar/excluir.
 - Busca por nome com debounce de 400ms, combinável com os demais filtros; no servidor, um
   novo parâmetro opcional `busca` no `GET /beneficiarios` filtra por trecho do nome sem
-  diferenciar maiúsculas (`ILIKE`), com testes.
+  diferenciar maiúsculas (`ILIKE`), com escape de `%` e `_` para que a busca trate o texto
+  como literal, com testes.
 - Formulário de cadastro e edição com validação no cliente (campos obrigatórios, CPF com 11
   dígitos, data de nascimento no passado), CPF bloqueado na edição e mensagens compreensíveis
-  para os erros da API (`400`, `409`, `422`).
+  para os erros da API (`400`, `409`, `422`) — o campo e a regra recusados são traduzidos
+  para frases em português (`CPF já está em uso.`, `Data de nascimento precisa ser uma data
+  no passado.`).
 - Estados de carregamento, erro e lista vazia em todas as telas; a exclusão só remove o item
   da lista após a resposta de sucesso.
 
 **Testes:** ampliei a suíte com cobertura para validação de CPF e data, campos ignorados no
 POST, unicidade sob concorrência, congelamento e reativação de inativos, plano excluído como
-inexistente, paginação (incluindo página além do total e parâmetros inválidos) e filtros
-isolados. Dois testes da suíte original foram ajustados para refletir a `SPEC.md` (detalhes
-na seção 2.3).
+inexistente, paginação (incluindo página além do total, parâmetros inválidos e valores não
+numéricos), filtros isolados, busca literal com caracteres coringa (`%` e `_`) e o health
+check com banco indisponível (`503`). Dois testes da suíte original foram ajustados para
+refletir a `SPEC.md` (detalhes na seção 2.3).
 
 Nada ficou de fora.
 

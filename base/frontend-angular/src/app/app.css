@@ -153,7 +153,7 @@
 }
 
 .recolhida .rotulo {
-  opacity: 0;
+  display: none;
 }
 
 .recolhida .navegacao button {

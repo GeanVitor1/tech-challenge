@@ -2,8 +2,8 @@
   "identificador": "geanvitor1",
   "nome": "Gean Vitor",
   "email": "geandk36@gmail.com",
-  "imagem_api": "geandk1/desafio-4tech-api:1.0.0",
-  "imagem_web": "geandk1/desafio-4tech-web:1.0.0",
+  "imagem_api": "geandk1/desafio-4tech-api:1.0.2",
+  "imagem_web": "geandk1/desafio-4tech-web:1.0.3",
   "stack": [
     "dotnet-10",
     "postgres-17",
