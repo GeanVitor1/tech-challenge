@@ -1,0 +1,115 @@
+.cartao {
+  background: #fff;
+  border: 1px solid #dcdfe4;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecalho h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filtros label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+select,
+input {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #c3c8d0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #eceef1;
+}
+
+th {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.aviso {
+  margin: 0;
+  padding: 0.75rem 0;
+  color: #4b5563;
+}
+
+.aviso.erro {
+  color: #b91c1c;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.4rem;
+}
+
+button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #c3c8d0;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+button.perigoso {
+  border-color: #f3c1c1;
+  color: #b91c1c;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.paginacao .controles {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.paginacao label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
