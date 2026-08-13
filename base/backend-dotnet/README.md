@@ -66,9 +66,11 @@ base/backend-dotnet/
     ├── Dominio/                   entidades e regras de negócio, sem dependência de framework
     │   ├── Plano.cs
     │   ├── Beneficiario.cs
+    │   ├── CpfValidator.cs        validação de dígitos verificadores do CPF
     │   └── Excecoes.cs            exceções de domínio e o status HTTP de cada uma
     ├── Aplicacao/                 orquestração dos casos de uso
-    │   └── PlanoServico.cs
+    │   ├── PlanoServico.cs
+    │   └── BeneficiarioServico.cs
     ├── Infraestrutura/            acesso a dados
     │   ├── AppDbContext.cs
     │   ├── CargaInicial.cs
@@ -107,5 +109,7 @@ Migrations pendentes são aplicadas automaticamente quando a aplicação sobe.
 O módulo de **Planos** está completo e em conformidade com a `SPEC.md`. Use-o como
 referência de padrão: é assim que o resto da aplicação deve ser escrito.
 
-O módulo de **Beneficiários** está incompleto e apresenta defeitos. Parte deles tem teste
-vermelho apontando na suíte pública; parte só aparece lendo a especificação e o código.
+O módulo de **Beneficiários** foi completado nesta entrega: validação de domínio e de CPF,
+criação, consulta por id, atualização (incluindo o congelamento de beneficiários inativos),
+exclusão lógica, listagem paginada com filtros combináveis e unicidade de CPF garantida por
+índice único no banco. A suíte de testes cobre os endpoints e as correções.
