@@ -326,6 +326,25 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
     }
 
+    // A ordem de validação do PUT espelha a do POST: o corpo é validado antes do estado
+    // do registro, então um corpo inválido responde 400 mesmo para beneficiário congelado.
+    [Fact]
+    public async Task Atualizar_inativo_com_corpo_invalido_deve_devolver_400()
+    {
+        var beneficiario = (await fixture.SemearBeneficiariosAsync(
+            1, Planos.Bronze, "INATIVO", 503)).Single();
+
+        var resposta = await Client.PutAsync($"/beneficiarios/{beneficiario.Id}", Http.Json(new
+        {
+            NomeCompleto = "X",
+            DataNascimento = "1990-05-12",
+            PlanoId = Planos.Bronze,
+            Status = "INATIVO"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+    }
+
     [Fact]
     public async Task Atualizar_inativo_com_dados_iguais_deve_devolver_200()
     {

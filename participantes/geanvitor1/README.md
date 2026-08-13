@@ -185,6 +185,35 @@ Nada ficou de fora.
 
 - A spec define `tamanho` entre 1 e 100 — segui literalmente: `0` e `101` → `400`.
 
+**6. O PUT exige os quatro campos**
+
+- **O que a spec não define:** se `nome_completo`, `data_nascimento`, `plano_id` e `status`
+  são todos obrigatórios no `PUT /beneficiarios/{id}`. A spec só diz que o endpoint
+  "atualiza" esses campos.
+- **O que decidi:** são obrigatórios, com a mesma validação do domínio usada na criação.
+  `PUT` sem `status` responde `400` (`status: obrigatorio`).
+- **Por quê:** o PUT deste sistema é de substituição de cadastro, não de patch parcial; um
+  `status` ausente criaria a ambiguidade "manter INATIVO ou reativar?" justamente no campo
+  que decide a regra de congelamento. O contrato fica idêntico ao do POST nos campos
+  cadastrais, com a diferença de `cpf` (não editável) por `status`.
+- **O que eu consideraria se fosse decidir diferente:** PATCH semântico com campos parciais
+  — mas a spec não prevê o método PATCH e o restante do contrato trata os campos como
+  obrigatórios.
+
+**7. Ordem de validação do PUT**
+
+- **O que a spec não define:** se um pedido com corpo inválido **e** registro congelado
+  responde `400` ou `409`; o mesmo para corpo inválido **e** plano inexistente.
+- **O que decidi:** `404` (não existe) → `400` (corpo) → `422` (plano) → `409` (congelado),
+  espelhando a ordem do POST (`400` → `422` → `409`).
+- **Por quê:** um corpo malformado não deve ser avaliado contra o banco nem contra o estado
+  do registro; a validação do corpo acontece primeiro em qualquer cenário, o que torna o
+  comportamento previsível para o cliente. A comparação de dados alterados usa o estado
+  anterior, capturado antes de o domínio aplicar os novos valores.
+- **O que eu consideraria se fosse decidir diferente:** checar o congelamento antes do corpo
+  (a ordem original do meu código) — mas isso devolve `409` para um corpo que nem é válido,
+  escondendo o erro de entrada do cliente.
+
 ### 2.3 Inconsistências que percebi
 
 **1. Tamanho padrão da página**
@@ -220,7 +249,9 @@ Nada ficou de fora.
 - **Serviço com o mesmo esqueleto do `PlanoServico`**: verificação prévia para recusa rápida
   + constraint do banco como garantia final + `catch` de `DbUpdateException` (`23505`) → 409.
 - **Duas consultas fixas na listagem** (`CountAsync` + `Skip/Take`): satisfaz o requisito de
-  tempo constante em relação ao tamanho da página.
+  tempo constante em relação ao tamanho da página. A ordenação `DataCadastro` desc +
+  `Id` não tem índice dedicado no banco: com o volume do desafio isso é irrelevante, e em
+  produção eu adicionaria um índice composto `(DataCadastro, Id)` antes de escalar.
 - **Frontend**: `BeneficiarioServico` isolado com `HttpParams` para os filtros; formulário com
   `ReactiveFormsModule` e validação síncrona; componentes de lista e formulário separados,
   com a lista orquestrando o fluxo; estados `signal` para carregando/erro/dados, seguindo o
@@ -346,19 +377,23 @@ verificadores), serviço com verificação de plano (`422`) e de unicidade (`409
 ### 4.3 O trecho mais complexo
 
 O mais complexo é `AtualizarAsync` do `BeneficiarioServico`, porque concentra quatro regras
-que se cruzam: `404` para inexistente, `409` para dados congelados, `422` para plano inválido
-e `400` para corpo inválido. Linha a linha: `ObterAsync(id, ct)` busca o beneficiário pelo
+que se cruzam: `404` para inexistente, `400` para corpo inválido, `422` para plano inválido
+e `409` para dados congelados. Linha a linha: `ObterAsync(id, ct)` busca o beneficiário pelo
 `Id` (a consulta respeita o query filter, então excluído cai no `NaoEncontradoException` →
-`404`). O `if (beneficiario.EstahCongelado && dados.Status != StatusBeneficiario.ATIVO &&
-AlteraDadosCadastrais(...))` aplica a regra da spec: registro `INATIVO` só pode mudar de
-situação — se a requisição mantém `INATIVO` e pede nome, data ou plano diferentes do que está
-gravado, lança `ConflitoException` → `409` (a decisão da seção 2.2.3 permite que a mesma
-requisição reative com dados novos; por isso o status `ATIVO` sai da condição). O bloco
-seguinte só consulta o plano quando o campo veio preenchido — `dados.PlanoId is not null` —
-porque o domínio é quem trata o campo ausente como `400` ("obrigatorio"), e um plano
-inexistente ou excluído logicamente responde `422` via `GarantirPlanoExistenteAsync` (o
-`AnyAsync` respeita o query filter do plano). Por fim `DefinirDados` roda a validação de
-formato (nome, data, status) que pode lançar `ValidacaoException` → `400`, e `SalvarAsync`
-persiste convertendo violação de unicidade em `409` — o CPF nem aparece aqui porque não é
-alterável: o DTO de atualização não tem esse campo, então "ignorado quando enviado" acontece
-no deserializador.
+`404`). As duas linhas seguintes capturam o estado antes da mutação: `estavaCongelado` guarda
+se o registro estava `INATIVO` e `mudaDadosCadastrais` compara o corpo com os valores
+gravados (campo ausente conta como "não alterado"; o nome é comparado após `Trim`) — isso
+precisa acontecer antes do `DefinirDados`, porque depois os valores antigos já foram
+sobrescritos. `DefinirDados(nome, data, plano, status)` roda a validação de formato (nome
+3–120, data passada, campos presentes) e pode lançar `ValidacaoException` → `400`; a ordem
+garante que um corpo inválido responda `400` mesmo para registro congelado (decisão 2.2.7).
+O bloco `if (dados.PlanoId is not null)` só consulta o banco quando o campo veio preenchido
+— ausente já virou `400` no passo anterior — e um plano inexistente ou excluído logicamente
+responde `422` via `GarantirPlanoExistenteAsync` (o `AnyAsync` respeita o query filter do
+plano). O `if (estavaCongelado && dados.Status != ATIVO && mudaDadosCadastrais)` aplica a
+regra da spec: registro `INATIVO` só pode mudar de situação — manter `INATIVO` e pedir nome,
+data ou plano diferentes do gravado lança `ConflitoException` → `409`; a decisão da seção
+2.2.3 permite que a mesma requisição reative com dados novos, por isso o status `ATIVO` sai
+da condição. Por fim `SalvarAsync` persiste convertendo violação de unicidade em `409` — o
+CPF nem aparece aqui porque não é alterável: o DTO de atualização não tem esse campo, então
+"ignorado quando enviado" acontece no deserializador.

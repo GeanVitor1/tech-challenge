@@ -87,7 +87,8 @@ public class BeneficiarioServico(AppDbContext db)
             dados.DataNascimento,
             dados.PlanoId);
 
-        await GarantirPlanoExistenteAsync(dados.PlanoId!.Value, cancellationToken);
+        // O domínio já garantiu o plano preenchido; a entidade expõe o valor validado.
+        await GarantirPlanoExistenteAsync(beneficiario.PlanoId, cancellationToken);
         await GarantirCpfLivreAsync(beneficiario.Cpf, cancellationToken);
 
         db.Beneficiarios.Add(beneficiario);
@@ -103,16 +104,18 @@ public class BeneficiarioServico(AppDbContext db)
     {
         var beneficiario = await ObterAsync(id, cancellationToken);
 
-        // Registro congelado: dados cadastrais só podem mudar se a mesma requisição reativa
-        // o beneficiário. Manter INATIVO e enviar dados diferentes é conflito.
-        if (beneficiario.EstahCongelado &&
-            dados.Status != StatusBeneficiario.ATIVO &&
-            AlteraDadosCadastrais(beneficiario, dados))
-        {
-            throw new ConflitoException(
-                "Beneficiário inativo tem dados congelados",
-                [new DetalheErro("status", "congelado")]);
-        }
+        // A comparação com o estado atual precisa acontecer antes de o DefinirDados
+        // sobrescrever os campos do registro.
+        var estavaCongelado = beneficiario.EstahCongelado;
+        var mudaDadosCadastrais = AlteraDadosCadastrais(beneficiario, dados);
+
+        // Ordem de validação igual à da criação: corpo inválido primeiro (400), depois o
+        // vínculo com o plano (422) e por último o conflito de registro congelado (409).
+        beneficiario.DefinirDados(
+            dados.NomeCompleto,
+            dados.DataNascimento,
+            dados.PlanoId,
+            dados.Status);
 
         // O domínio recusa plano_id ausente (400); aqui só há o que verificar quando o
         // campo veio preenchido, e um plano inexistente (incluindo excluído) é 422.
@@ -121,11 +124,17 @@ public class BeneficiarioServico(AppDbContext db)
             await GarantirPlanoExistenteAsync(dados.PlanoId.Value, cancellationToken);
         }
 
-        beneficiario.DefinirDados(
-            dados.NomeCompleto,
-            dados.DataNascimento,
-            dados.PlanoId,
-            dados.Status);
+        // Registro congelado: dados cadastrais só podem mudar se a mesma requisição reativa
+        // o beneficiário. Manter INATIVO e enviar dados diferentes é conflito.
+        if (estavaCongelado &&
+            dados.Status != StatusBeneficiario.ATIVO &&
+            mudaDadosCadastrais)
+        {
+            throw new ConflitoException(
+                "Beneficiário inativo tem dados congelados",
+                [new DetalheErro("status", "congelado")]);
+        }
+
         await SalvarAsync(cancellationToken);
 
         return beneficiario;
