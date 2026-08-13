@@ -1,40 +1,192 @@
-.topo {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid var(--borda);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+.shell {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100dvh;
 }
 
-.topo .conteudo {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--lateral);
+  border-right: 1px solid var(--lateral-borda);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 10px;
+  background: var(--acento);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.marca-texto {
+  display: grid;
+  line-height: 1.25;
+}
+
+.marca-texto strong {
+  color: var(--lateral-texto-forte);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.marca-texto span {
+  color: var(--lateral-texto);
+  font-size: 0.75rem;
+}
+
+.navegacao {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.rotulo {
+  margin: 0 0 0.35rem;
+  padding: 0 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--lateral-texto);
+}
+
+.navegacao button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--lateral-texto);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.navegacao button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.navegacao button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--lateral-texto-forte);
+}
+
+.navegacao button.ativa {
+  background: rgba(15, 118, 110, 0.16);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: #7dd3c9;
+  font-weight: 650;
+}
+
+.rodape {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--lateral-borda);
+  color: var(--lateral-texto);
+  font-size: 0.72rem;
+}
+
+.ponto {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.6rem 2rem 1.25rem;
 }
 
 .topo h1 {
   margin: 0;
-  font-size: 1.2rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-.topo .marca {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--acento);
+.topo p {
+  margin: 0.3rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
 }
 
 main {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  display: grid;
-  gap: 1.25rem;
+  padding: 0 2rem 2.5rem;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .lateral {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .marca-texto span,
+  .rotulo,
+  .rodape {
+    display: none;
+  }
+
+  .navegacao {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .navegacao button {
+    width: auto;
+  }
+
+  .topo {
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  main {
+    padding: 0 1rem 2rem;
+  }
 }

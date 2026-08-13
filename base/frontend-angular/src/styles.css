@@ -1,19 +1,35 @@
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/manrope-latin.woff2') format('woff2');
+}
+
 :root {
-  --fundo: #f4f5f7;
+  --fundo: #f3f5f7;
   --superficie: #ffffff;
-  --borda: #e2e5ea;
-  --borda-forte: #c9ced6;
-  --texto: #171a20;
-  --texto-suave: #5c6370;
-  --texto-fraco: #8a91a0;
+  --borda: #e3e7ec;
+  --borda-forte: #ccd3db;
+  --texto: #171b21;
+  --texto-suave: #5b6472;
+  --texto-fraco: #8d96a5;
   --acento: #0f766e;
   --acento-escuro: #0b5f59;
-  --acento-suave: #e6f2f0;
-  --perigo: #b42318;
-  --perigo-suave: #fdf1f0;
-  --raio-cartao: 12px;
-  --raio-controle: 8px;
-  --sombra: 0 1px 2px rgba(23, 26, 32, 0.05), 0 4px 16px rgba(23, 26, 32, 0.04);
+  --acento-suave: #e4f1ef;
+  --perigo: #c23b33;
+  --perigo-escuro: #a02e27;
+  --perigo-suave: #fdf0ef;
+  --aviso: #b45309;
+  --aviso-suave: #fdf3e7;
+  --lateral: #10151b;
+  --lateral-borda: #1d252e;
+  --lateral-texto: #aeb7c2;
+  --lateral-texto-forte: #eef1f5;
+  --raio-cartao: 14px;
+  --raio-controle: 9px;
+  --sombra-cartao: 0 1px 2px rgba(16, 21, 27, 0.04), 0 6px 24px rgba(16, 21, 27, 0.05);
+  --sombra-flutuante: 0 12px 32px rgba(16, 21, 27, 0.16);
 }
 
 * {
@@ -29,8 +45,29 @@ body {
 body {
   background: var(--fundo);
   color: var(--texto);
-  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Manrope', system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--acento-suave);
+  color: var(--acento-escuro);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd2db;
+  border-radius: 999px;
+  border: 2px solid var(--fundo);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

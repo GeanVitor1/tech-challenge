@@ -35,6 +35,28 @@ function dataNoPassado(controle: AbstractControl): ValidationErrors | null {
   return null;
 }
 
+/**
+ * CPF com 11 dígitos, ignorando a máscara de exibição (pontos e hífen). O campo obrigatório
+ * fica por conta do Validators.required; esta validação só confere o formato.
+ */
+function cpfComDigitosValidos(controle: AbstractControl): ValidationErrors | null {
+  const digitos = ((controle.value as string | null) ?? '').replace(/\D/g, '');
+
+  if (digitos.length === 0) {
+    return null;
+  }
+
+  return /^\d{11}$/.test(digitos) ? null : { cpfInvalido: true };
+}
+
+/** Aplica a máscara 000.000.000-00 sobre os dígitos informados. */
+function formatarCpf(digitos: string): string {
+  if (digitos.length <= 3) return digitos;
+  if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+  if (digitos.length <= 9) return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+  return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+}
+
 @Component({
   selector: 'app-beneficiario-formulario',
   imports: [ReactiveFormsModule],
@@ -61,7 +83,7 @@ export class BeneficiarioFormulario {
       Validators.minLength(3),
       Validators.maxLength(120)
     ]),
-    cpf: new FormControl('', [Validators.required, Validators.pattern(/^\d{11}$/)]),
+    cpf: new FormControl('', [Validators.required, cpfComDigitosValidos]),
     data_nascimento: new FormControl('', [Validators.required, dataNoPassado]),
     plano_id: new FormControl('', [Validators.required]),
     status: new FormControl<SituacaoBeneficiario>('ATIVO', [Validators.required])
@@ -87,7 +109,7 @@ export class BeneficiarioFormulario {
 
       this.formulario.patchValue({
         nome_completo: beneficiario.nome_completo,
-        cpf: beneficiario.cpf,
+        cpf: formatarCpf(beneficiario.cpf),
         data_nascimento: beneficiario.data_nascimento,
         plano_id: beneficiario.plano_id,
         status: beneficiario.status
@@ -98,6 +120,15 @@ export class BeneficiarioFormulario {
 
   protected ehEdicao(): boolean {
     return this.beneficiario() !== null;
+  }
+
+  // Aplica a máscara conforme o usuário digita, mantendo apenas os dígitos.
+  protected aoDigitarCpf(evento: Event): void {
+    const alvo = evento.target as HTMLInputElement;
+    const digitos = alvo.value.replace(/\D/g, '').slice(0, 11);
+
+    alvo.value = formatarCpf(digitos);
+    this.formulario.controls.cpf.setValue(alvo.value, { emitEvent: false });
   }
 
   protected salvar(): void {
@@ -126,7 +157,7 @@ export class BeneficiarioFormulario {
         })
       : this.servico.criar({
           nome_completo: nomeCompleto,
-          cpf: valores.cpf!,
+          cpf: valores.cpf!.replace(/\D/g, ''),
           data_nascimento: dataNascimento,
           plano_id: planoId
         });

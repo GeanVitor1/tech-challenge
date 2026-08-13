@@ -1,8 +1,73 @@
 <section class="cartao">
   <header class="cabecalho">
-    <h2>Beneficiários</h2>
-    <button type="button" class="primario" (click)="abrirCadastro()">Novo beneficiário</button>
+    <div>
+      <h2>Lista de beneficiários</h2>
+      <p class="subtitulo">{{ total() }} registros encontrados</p>
+    </div>
+    <button type="button" class="primario" (click)="abrirCadastro()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Novo beneficiário
+    </button>
   </header>
+
+  <div class="resumo">
+    <div class="metrica">
+      <span class="metrica-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      </span>
+      <div class="metrica-texto">
+        <strong>{{ total() }}</strong>
+        <span>Total de cadastrados</span>
+      </div>
+    </div>
+
+    <div class="metrica">
+      <span class="metrica-icone ativo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8.5 12.2 2.3 2.3 4.7-4.9" />
+        </svg>
+      </span>
+      <div class="metrica-texto">
+        <strong>{{ ativos() ?? '—' }}</strong>
+        <span>Ativos</span>
+      </div>
+    </div>
+
+    <div class="metrica">
+      <span class="metrica-icone inativo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8.5 8.5l7 7" />
+        </svg>
+      </span>
+      <div class="metrica-texto">
+        <strong>{{ inativos() ?? '—' }}</strong>
+        <span>Inativos</span>
+      </div>
+    </div>
+
+    <div class="metrica">
+      <span class="metrica-icone plano">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="13" rx="2.5" />
+          <path d="M7 7V5.5A2.5 2.5 0 0 1 9.5 3h5A2.5 2.5 0 0 1 17 5.5V7" />
+          <path d="M3 12h18" />
+        </svg>
+      </span>
+      <div class="metrica-texto">
+        <strong>{{ planos().length }}</strong>
+        <span>Planos ativos</span>
+      </div>
+    </div>
+  </div>
 
   @if (formularioAberto()) {
     <app-beneficiario-formulario
@@ -13,6 +78,13 @@
   }
 
   <div class="filtros">
+    <div class="filtros-titulo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M7 12h10M10 18h4" />
+      </svg>
+      Filtros
+    </div>
+
     <label>
       Situação
       <select [value]="filtroStatus()" (change)="filtroStatus.set(selecao($event))">
@@ -32,11 +104,15 @@
       </select>
     </label>
 
-    <button type="button" (click)="aplicarFiltros()">Filtrar</button>
+    <button type="button" class="primario" (click)="aplicarFiltros()">Aplicar</button>
+    @if (temFiltroAtivo()) {
+      <button type="button" class="fantasma" (click)="limparFiltros()">Limpar</button>
+    }
   </div>
 
   @if (carregando()) {
     <div class="esqueleto" aria-hidden="true">
+      <div class="esqueleto-cabecalho"></div>
       @for (i of [1, 2, 3, 4]; track i) {
         <div class="esqueleto-linha">
           <span></span><span></span><span></span><span></span><span></span>
@@ -44,56 +120,107 @@
       }
     </div>
   } @else if (erro()) {
-    <p class="aviso erro">{{ erro() }}</p>
+    <div class="vazio erro">
+      <p>{{ erro() }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    </div>
   } @else if (beneficiarios().length === 0) {
     <div class="vazio">
-      <p>Nenhum beneficiário encontrado com os filtros atuais.</p>
-      <button type="button" class="primario" (click)="abrirCadastro()">Cadastrar beneficiário</button>
+      @if (temFiltroAtivo()) {
+        <p>Nenhum beneficiário corresponde aos filtros aplicados.</p>
+        <button type="button" class="fantasma" (click)="limparFiltros()">Limpar filtros</button>
+      } @else {
+        <p>Ainda não há beneficiários cadastrados.</p>
+        <button type="button" class="primario" (click)="abrirCadastro()">Cadastrar o primeiro</button>
+      }
     </div>
   } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>Nome</th>
-          <th>CPF</th>
-          <th>Nascimento</th>
-          <th>Situação</th>
-          <th>Plano</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (beneficiario of beneficiarios(); track beneficiario.id) {
+    <div class="tabela-envoltorio">
+      <table>
+        <thead>
           <tr>
-            <td>{{ beneficiario.nome_completo }}</td>
-            <td class="cpf">{{ beneficiario.cpf }}</td>
-            <td>{{ beneficiario.data_nascimento }}</td>
-            <td>
-              <span class="situacao" [class.inativa]="beneficiario.status !== 'ATIVO'">{{ beneficiario.status }}</span>
-            </td>
-            <td><span class="plano-chip">{{ nomeDoPlano(beneficiario.plano_id) }}</span></td>
-            <td class="acoes">
-              <button type="button" (click)="abrirEdicao(beneficiario)">Editar</button>
-              <button type="button" class="perigoso" (click)="excluir(beneficiario)">Excluir</button>
-            </td>
+            <th>Beneficiário</th>
+            <th>CPF</th>
+            <th>Nascimento</th>
+            <th>Situação</th>
+            <th>Plano</th>
+            <th class="coluna-acoes">Ações</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (beneficiario of beneficiarios(); track beneficiario.id) {
+            <tr>
+              <td>
+                <div class="pessoa">
+                  <span class="avatar" aria-hidden="true">{{ iniciais(beneficiario.nome_completo) }}</span>
+                  <span class="pessoa-nome">{{ beneficiario.nome_completo }}</span>
+                </div>
+              </td>
+              <td class="cpf">{{ cpfFormatado(beneficiario.cpf) }}</td>
+              <td class="data">{{ dataFormatada(beneficiario.data_nascimento) }}</td>
+              <td>
+                <span class="situacao" [class.inativa]="beneficiario.status !== 'ATIVO'">
+                  <span class="situacao-ponto" aria-hidden="true"></span>
+                  {{ beneficiario.status === 'ATIVO' ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td><span class="plano-chip">{{ nomeDoPlano(beneficiario.plano_id) }}</span></td>
+              <td class="acoes">
+                <button type="button" class="icone" title="Editar" aria-label="Editar {{ beneficiario.nome_completo }}" (click)="abrirEdicao(beneficiario)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                </button>
+                <button type="button" class="icone perigoso" title="Excluir" aria-label="Excluir {{ beneficiario.nome_completo }}" (click)="excluir(beneficiario)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
     <footer class="paginacao">
-      <span>
-        Página <span class="pagina-atual">{{ pagina() }}</span> de {{ totalDePaginas() }} ·
-        {{ total() }} {{ total() === 1 ? 'registro' : 'registros' }}
+      <span class="contagem">
+        Mostrando <strong>{{ beneficiarios().length }}</strong> de <strong>{{ total() }}</strong> registros
       </span>
       <div class="controles">
         <button
           type="button"
+          class="seta"
           (click)="irPara(pagina() - 1)"
-          [disabled]="pagina() <= 1">
-          Anterior
+          [disabled]="pagina() <= 1"
+          aria-label="Página anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
         </button>
-        <label>
+
+        @for (p of paginas(); track p) {
+          <button
+            type="button"
+            class="pagina-numero"
+            [class.atual]="p === pagina()"
+            (click)="irPara(p)">
+            {{ p }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="seta"
+          (click)="irPara(pagina() + 1)"
+          [disabled]="pagina() >= totalDePaginas()"
+          aria-label="Próxima página">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+
+        <label class="por-pagina">
           Por página
           <select [value]="tamanho()" (change)="aoMudarTamanho(selecao($event))">
             <option [value]="10">10</option>
@@ -101,12 +228,6 @@
             <option [value]="50">50</option>
           </select>
         </label>
-        <button
-          type="button"
-          (click)="irPara(pagina() + 1)"
-          [disabled]="pagina() >= totalDePaginas()">
-          Próxima
-        </button>
       </div>
     </footer>
   }
@@ -115,3 +236,20 @@
     <p class="aviso erro">{{ erroDeAcao() }}</p>
   }
 </section>
+
+@if (aviso(); as avisoAtual) {
+  <div class="aviso-toast" [class.erro]="avisoAtual.tipo === 'erro'" role="status">
+    @if (avisoAtual.tipo === 'sucesso') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12.2 2.3 2.3 4.7-4.9" />
+      </svg>
+    } @else {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4.5M12 16h.01" />
+      </svg>
+    }
+    <span>{{ avisoAtual.texto }}</span>
+  </div>
+}

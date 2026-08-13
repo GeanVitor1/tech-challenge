@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { BeneficiariosLista } from './beneficiarios/beneficiarios-lista';
 import { PlanosLista } from './planos/planos-lista';
+
+type Secao = 'beneficiarios' | 'planos';
 
 @Component({
   selector: 'app-root',
@@ -9,4 +11,10 @@ import { PlanosLista } from './planos/planos-lista';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {}
+export class App {
+  protected readonly secao = signal<Secao>('beneficiarios');
+
+  protected selecionar(secao: Secao): void {
+    this.secao.set(secao);
+  }
+}

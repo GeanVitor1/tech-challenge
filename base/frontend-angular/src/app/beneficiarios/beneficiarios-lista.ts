@@ -28,6 +28,8 @@ export class BeneficiariosLista {
   protected readonly pagina = signal(1);
   protected readonly tamanho = signal(10);
   protected readonly total = signal(0);
+  protected readonly ativos = signal<number | null>(null);
+  protected readonly inativos = signal<number | null>(null);
 
   protected readonly filtroStatus = signal('');
   protected readonly filtroPlano = signal('');
@@ -35,13 +37,17 @@ export class BeneficiariosLista {
   protected readonly formularioAberto = signal(false);
   protected readonly editando = signal<Beneficiario | null>(null);
 
+  protected readonly aviso = signal<{ texto: string; tipo: 'sucesso' | 'erro' } | null>(null);
+
+  private temporizadorAviso: number | undefined;
+
   constructor() {
     this.carregarPlanos();
     this.carregar();
+    this.carregarSituacoes();
   }
 
   protected carregarPlanos(): void {
-    // Os planos alimentam o filtro, o formulário e o nome do plano na tabela.
     this.planoServico
       .listar()
       .pipe(takeUntilDestroyed())
@@ -50,6 +56,26 @@ export class BeneficiariosLista {
         error: (resposta: HttpErrorResponse) => {
           this.erroDeAcao.set(`Não foi possível carregar os planos: ${mensagemDeErro(resposta)}`);
         }
+      });
+  }
+
+  // Os totais por situação alimentam os cartões de resumo. Uma falha aqui não bloqueia a
+  // tela: os cartões ficam com "—" e a listagem continua funcionando.
+  protected carregarSituacoes(): void {
+    this.servico
+      .listar({ pagina: 1, tamanho: 1, status: 'ATIVO' })
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (envelope) => this.ativos.set(envelope.total),
+        error: () => this.ativos.set(null)
+      });
+
+    this.servico
+      .listar({ pagina: 1, tamanho: 1, status: 'INATIVO' })
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (envelope) => this.inativos.set(envelope.total),
+        error: () => this.inativos.set(null)
       });
   }
 
@@ -78,10 +104,20 @@ export class BeneficiariosLista {
       });
   }
 
-  // Aplicar filtro volta para a primeira página: a leitura é sobre o conjunto filtrado.
   protected aplicarFiltros(): void {
     this.pagina.set(1);
     this.carregar();
+  }
+
+  protected limparFiltros(): void {
+    this.filtroStatus.set('');
+    this.filtroPlano.set('');
+    this.pagina.set(1);
+    this.carregar();
+  }
+
+  protected temFiltroAtivo(): boolean {
+    return this.filtroStatus() !== '' || this.filtroPlano() !== '';
   }
 
   protected irPara(paginaNova: number): void {
@@ -100,11 +136,23 @@ export class BeneficiariosLista {
   }
 
   protected nomeDoPlano(planoId: string): string {
-    return this.planos().find((plano) => plano.id === planoId)?.nome ?? '—';
+    return this.planos().find((plano) => plano.id === planoId)?.nome ?? 'Plano removido';
   }
 
   protected totalDePaginas(): number {
     return Math.max(1, Math.ceil(this.total() / this.tamanho()));
+  }
+
+  // Janela de até 7 botões de página, mantendo a página atual centralizada.
+  protected paginas(): number[] {
+    const total = this.totalDePaginas();
+
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, indice) => indice + 1);
+    }
+
+    const inicio = Math.max(1, Math.min(this.pagina() - 3, total - 6));
+    return Array.from({ length: 7 }, (_, indice) => inicio + indice);
   }
 
   protected abrirCadastro(): void {
@@ -123,14 +171,21 @@ export class BeneficiariosLista {
   }
 
   protected aoSalvar(): void {
+    const eraEdicao = this.editando() !== null;
+
     this.fecharFormulario();
+    this.mostrarAviso(
+      eraEdicao ? 'Beneficiário atualizado com sucesso.' : 'Beneficiário cadastrado com sucesso.',
+      'sucesso'
+    );
     this.carregar();
+    this.carregarSituacoes();
   }
 
   protected excluir(beneficiario: Beneficiario): void {
     this.erroDeAcao.set(null);
 
-    if (!window.confirm(`Excluir ${beneficiario.nome_completo}?`)) {
+    if (!window.confirm(`Excluir ${beneficiario.nome_completo}? A exclusão é definitiva.`)) {
       return;
     }
 
@@ -140,10 +195,40 @@ export class BeneficiariosLista {
       .excluir(beneficiario.id)
       .pipe(takeUntilDestroyed())
       .subscribe({
-        next: () => this.carregar(),
+        next: () => {
+          this.mostrarAviso('Beneficiário excluído.', 'sucesso');
+          this.carregar();
+          this.carregarSituacoes();
+        },
         error: (resposta: HttpErrorResponse) => {
           this.erroDeAcao.set(mensagemDeErro(resposta));
+          this.mostrarAviso(mensagemDeErro(resposta), 'erro');
         }
       });
+  }
+
+  private mostrarAviso(texto: string, tipo: 'sucesso' | 'erro'): void {
+    window.clearTimeout(this.temporizadorAviso);
+    this.aviso.set({ texto, tipo });
+    this.temporizadorAviso = window.setTimeout(() => this.aviso.set(null), 3600);
+  }
+
+  protected iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/).filter(Boolean);
+    const primeira = partes[0]?.[0] ?? '';
+    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+    return (primeira + ultima).toUpperCase();
+  }
+
+  protected cpfFormatado(cpf: string): string {
+    const digitos = cpf.replace(/\D/g, '');
+    return digitos.length === 11
+      ? `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`
+      : cpf;
+  }
+
+  protected dataFormatada(iso: string): string {
+    const [ano, mes, dia] = iso.split('-');
+    return ano && mes && dia ? `${dia}/${mes}/${ano}` : iso;
   }
 }

@@ -1,24 +1,47 @@
 <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
-  <h3>{{ ehEdicao() ? 'Editar beneficiário' : 'Novo beneficiário' }}</h3>
+  <header class="formulario-cabecalho">
+    <div>
+      <h3>{{ ehEdicao() ? 'Editar beneficiário' : 'Novo beneficiário' }}</h3>
+      <p>
+        @if (ehEdicao()) {
+          Altere os dados cadastrais. O CPF não pode ser alterado.
+        } @else {
+          Os campos marcados com * são obrigatórios.
+        }
+      </p>
+    </div>
+    <span class="etapa">{{ ehEdicao() ? 'Edição' : 'Cadastro' }}</span>
+  </header>
 
   <div class="campos">
     <label class="largura-total">
       Nome completo *
-      <input formControlName="nome_completo" type="text" maxlength="120" />
+      <input formControlName="nome_completo" type="text" maxlength="120" placeholder="Ex.: Maria Aparecida da Silva" autocomplete="name" />
       @if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['required']) {
         <span class="validacao">Nome é obrigatório.</span>
       } @else if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['minlength']) {
         <span class="validacao">Nome precisa de ao menos 3 caracteres.</span>
+      } @else {
+        <span class="dica">De 3 a 120 caracteres.</span>
       }
     </label>
 
     <label>
       CPF *
-      <input formControlName="cpf" type="text" maxlength="11" placeholder="somente números" />
+      <input
+        formControlName="cpf"
+        type="text"
+        maxlength="14"
+        inputmode="numeric"
+        placeholder="000.000.000-00"
+        autocomplete="off"
+        (input)="aoDigitarCpf($event)" />
       @if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['required']) {
         <span class="validacao">CPF é obrigatório.</span>
-      } @else if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['pattern']) {
+      } @else if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['cpfInvalido']) {
         <span class="validacao">CPF precisa ter exatamente 11 dígitos numéricos.</span>
+      } @else {
+        <span class="dica">Somente números; a máscara é aplicada automaticamente.</span>
       }
     </label>
 
@@ -42,6 +65,8 @@
       </select>
       @if (formulario.controls.plano_id.touched && formulario.controls.plano_id.errors?.['required']) {
         <span class="validacao">Plano é obrigatório.</span>
+      } @else {
+        <span class="dica">Define o vínculo do beneficiário com a operadora.</span>
       }
     </label>
 
@@ -52,18 +77,30 @@
           <option value="ATIVO">Ativo</option>
           <option value="INATIVO">Inativo</option>
         </select>
+        <span class="dica">Beneficiário inativo tem os dados cadastrais congelados.</span>
       </label>
     }
   </div>
 
   @if (erro()) {
-    <p class="aviso erro">{{ erro() }}</p>
+    <div class="aviso erro" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4.5M12 16h.01" />
+      </svg>
+      <span>{{ erro() }}</span>
+    </div>
   }
 
   <div class="acoes">
-    <button type="button" (click)="cancelado.emit()">Cancelar</button>
+    <button type="button" class="fantasma" (click)="cancelado.emit()">Cancelar</button>
     <button type="submit" [disabled]="enviando()">
-      {{ enviando() ? 'Salvando...' : 'Salvar' }}
+      @if (enviando()) {
+        <span class="carregando-ponto" aria-hidden="true"></span>
+        Salvando...
+      } @else {
+        {{ ehEdicao() ? 'Salvar alterações' : 'Cadastrar beneficiário' }}
+      }
     </button>
   </div>
 </form>

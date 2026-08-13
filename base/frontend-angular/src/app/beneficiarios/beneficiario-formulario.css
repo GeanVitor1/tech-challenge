@@ -1,24 +1,62 @@
 form {
-  background: #fafbfc;
+  background: #f8fafb;
   border: 1px solid var(--borda);
   border-radius: var(--raio-cartao);
-  padding: 1.25rem 1.5rem;
+  padding: 1.4rem 1.5rem;
   display: grid;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+  animation: surgir 180ms ease both;
 }
 
-form h3 {
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.formulario-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.formulario-cabecalho h3 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: 1.02rem;
+  font-weight: 750;
   letter-spacing: -0.01em;
+}
+
+.formulario-cabecalho p {
+  margin: 0.2rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.83rem;
+}
+
+.etapa {
+  flex-shrink: 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento-escuro);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .campos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.1rem 1.25rem;
 }
 
 .campos .largura-total {
@@ -29,20 +67,20 @@ label {
   display: grid;
   gap: 0.35rem;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--texto-suave);
+  font-weight: 650;
+  color: var(--texto);
 }
 
 input,
 select {
-  padding: 0.55rem 0.7rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--borda-forte);
   border-radius: var(--raio-controle);
   font-size: 0.95rem;
   font-family: inherit;
   background: var(--superficie);
   color: var(--texto);
-  transition: border-color 120ms ease;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 input:hover:not(:disabled),
@@ -52,9 +90,9 @@ select:hover:not(:disabled) {
 
 input:focus,
 select:focus {
-  outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline: none;
   border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
 }
 
 input:disabled {
@@ -63,46 +101,63 @@ input:disabled {
   cursor: not-allowed;
 }
 
+.dica {
+  color: var(--texto-fraco);
+  font-size: 0.78rem;
+  font-weight: 450;
+}
+
 .validacao {
   color: var(--perigo);
   font-size: 0.8rem;
-}
-
-.aviso {
-  margin: 0;
-  font-size: 0.9rem;
+  font-weight: 550;
 }
 
 .aviso.erro {
-  padding: 0.7rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 0.95rem;
   border: 1px solid #f0c9c7;
   border-radius: var(--raio-controle);
   background: var(--perigo-suave);
   color: var(--perigo);
+  font-size: 0.88rem;
+}
+
+.aviso.erro svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
 }
 
 .acoes {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   justify-content: flex-end;
-  padding-top: 0.25rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--borda);
 }
 
 button {
-  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem;
   border: 1px solid var(--borda-forte);
   border-radius: var(--raio-controle);
   background: var(--superficie);
   color: var(--texto);
   cursor: pointer;
   font: inherit;
-  font-weight: 550;
+  font-weight: 650;
   transition: background-color 120ms ease, border-color 120ms ease, transform 60ms ease;
 }
 
 button:hover:not(:disabled) {
-  background: #f2f3f5;
+  background: #f1f3f6;
 }
 
 button:active:not(:disabled) {
@@ -114,11 +169,21 @@ button:focus-visible {
   outline-offset: 1px;
 }
 
+button.fantasma {
+  border-color: transparent;
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+button.fantasma:hover:not(:disabled) {
+  background: #eceff2;
+}
+
 button[type='submit'] {
   background: var(--acento);
   border-color: var(--acento);
   color: #fff;
-  min-width: 7rem;
+  min-width: 11.5rem;
 }
 
 button[type='submit']:hover:not(:disabled) {
@@ -127,8 +192,23 @@ button[type='submit']:hover:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
   cursor: default;
+}
+
+.carregando-ponto {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 640px) {
