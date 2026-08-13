@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
@@ -198,6 +198,13 @@ export class BeneficiariosLista {
   protected fecharFormulario(): void {
     this.formularioAberto.set(false);
     this.editando.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected fecharAoPressionarEscape(): void {
+    if (this.formularioAberto()) {
+      this.fecharFormulario();
+    }
   }
 
   protected aoSalvar(): void {

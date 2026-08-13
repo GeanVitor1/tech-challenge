@@ -70,11 +70,15 @@
   </div>
 
   @if (formularioAberto()) {
-    <app-beneficiario-formulario
-      [beneficiario]="editando()"
-      [planos]="planos()"
-      (salvo)="aoSalvar()"
-      (cancelado)="fecharFormulario()" />
+    <div class="fundo-modal" (click)="fecharFormulario()">
+      <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <app-beneficiario-formulario
+          [beneficiario]="editando()"
+          [planos]="planos()"
+          (salvo)="aoSalvar()"
+          (cancelado)="fecharFormulario()" />
+      </div>
+    </div>
   }
 
   <div class="filtros">

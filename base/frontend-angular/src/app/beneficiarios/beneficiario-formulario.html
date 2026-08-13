@@ -52,6 +52,8 @@
         <span class="validacao">Data de nascimento é obrigatória.</span>
       } @else if (formulario.controls.data_nascimento.touched && formulario.controls.data_nascimento.errors?.['dataNoPassado']) {
         <span class="validacao">Data de nascimento precisa ser no passado.</span>
+      } @else {
+        <span class="dica">Precisa ser uma data no passado.</span>
       }
     </label>
 
