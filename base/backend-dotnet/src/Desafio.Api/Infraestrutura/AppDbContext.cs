@@ -27,6 +27,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entidade.Property(b => b.NomeCompleto).HasMaxLength(120).IsRequired();
             entidade.Property(b => b.Cpf).HasMaxLength(11).IsRequired();
             entidade.Property(b => b.Status).HasConversion<string>().HasMaxLength(10).IsRequired();
+
+            // A garantia real de unicidade do CPF é este índice único: a consulta prévia do
+            // serviço recusa o pedido antes do banco, mas é a constraint que cobre a corrida
+            // entre duas requisições simultâneas com o mesmo CPF.
+            entidade.HasIndex(b => b.Cpf).IsUnique();
+
+            // Exclusão lógica: o registro permanece no banco (e o CPF continua ocupado), mas
+            // sai de todas as consultas padrão.
+            entidade.HasQueryFilter(b => b.ExcluidoEm == null);
+
             entidade.HasOne(b => b.Plano)
                 .WithMany()
                 .HasForeignKey(b => b.PlanoId)
