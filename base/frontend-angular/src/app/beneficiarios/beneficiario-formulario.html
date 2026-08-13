@@ -1,58 +1,60 @@
 <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
   <h3>{{ ehEdicao() ? 'Editar beneficiário' : 'Novo beneficiário' }}</h3>
 
-  <label>
-    Nome completo *
-    <input formControlName="nome_completo" type="text" maxlength="120" />
-    @if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['required']) {
-      <span class="validacao">Nome é obrigatório.</span>
-    } @else if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['minlength']) {
-      <span class="validacao">Nome precisa de ao menos 3 caracteres.</span>
-    }
-  </label>
-
-  <label>
-    CPF *
-    <input formControlName="cpf" type="text" maxlength="11" placeholder="somente números" />
-    @if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['required']) {
-      <span class="validacao">CPF é obrigatório.</span>
-    } @else if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['pattern']) {
-      <span class="validacao">CPF precisa ter exatamente 11 dígitos numéricos.</span>
-    }
-  </label>
-
-  <label>
-    Data de nascimento *
-    <input formControlName="data_nascimento" type="date" />
-    @if (formulario.controls.data_nascimento.touched && formulario.controls.data_nascimento.errors?.['required']) {
-      <span class="validacao">Data de nascimento é obrigatória.</span>
-    } @else if (formulario.controls.data_nascimento.touched && formulario.controls.data_nascimento.errors?.['dataNoPassado']) {
-      <span class="validacao">Data de nascimento precisa ser no passado.</span>
-    }
-  </label>
-
-  <label>
-    Plano *
-    <select formControlName="plano_id">
-      <option value="">Selecione um plano</option>
-      @for (plano of planos(); track plano.id) {
-        <option [value]="plano.id">{{ plano.nome }}</option>
+  <div class="campos">
+    <label class="largura-total">
+      Nome completo *
+      <input formControlName="nome_completo" type="text" maxlength="120" />
+      @if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['required']) {
+        <span class="validacao">Nome é obrigatório.</span>
+      } @else if (formulario.controls.nome_completo.touched && formulario.controls.nome_completo.errors?.['minlength']) {
+        <span class="validacao">Nome precisa de ao menos 3 caracteres.</span>
       }
-    </select>
-    @if (formulario.controls.plano_id.touched && formulario.controls.plano_id.errors?.['required']) {
-      <span class="validacao">Plano é obrigatório.</span>
-    }
-  </label>
-
-  @if (ehEdicao()) {
-    <label>
-      Situação
-      <select formControlName="status">
-        <option value="ATIVO">Ativo</option>
-        <option value="INATIVO">Inativo</option>
-      </select>
     </label>
-  }
+
+    <label>
+      CPF *
+      <input formControlName="cpf" type="text" maxlength="11" placeholder="somente números" />
+      @if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['required']) {
+        <span class="validacao">CPF é obrigatório.</span>
+      } @else if (formulario.controls.cpf.touched && formulario.controls.cpf.errors?.['pattern']) {
+        <span class="validacao">CPF precisa ter exatamente 11 dígitos numéricos.</span>
+      }
+    </label>
+
+    <label>
+      Data de nascimento *
+      <input formControlName="data_nascimento" type="date" />
+      @if (formulario.controls.data_nascimento.touched && formulario.controls.data_nascimento.errors?.['required']) {
+        <span class="validacao">Data de nascimento é obrigatória.</span>
+      } @else if (formulario.controls.data_nascimento.touched && formulario.controls.data_nascimento.errors?.['dataNoPassado']) {
+        <span class="validacao">Data de nascimento precisa ser no passado.</span>
+      }
+    </label>
+
+    <label>
+      Plano *
+      <select formControlName="plano_id">
+        <option value="">Selecione um plano</option>
+        @for (plano of planos(); track plano.id) {
+          <option [value]="plano.id">{{ plano.nome }}</option>
+        }
+      </select>
+      @if (formulario.controls.plano_id.touched && formulario.controls.plano_id.errors?.['required']) {
+        <span class="validacao">Plano é obrigatório.</span>
+      }
+    </label>
+
+    @if (ehEdicao()) {
+      <label>
+        Situação
+        <select formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </label>
+    }
+  </div>
 
   @if (erro()) {
     <p class="aviso erro">{{ erro() }}</p>

@@ -1,7 +1,8 @@
 .cartao {
-  background: #fff;
-  border: 1px solid #dcdfe4;
-  border-radius: 8px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra);
   padding: 1.25rem 1.5rem;
 }
 
@@ -10,52 +11,98 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .cabecalho h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 button {
-  border: 1px solid #c3c8d0;
-  background: #f6f7f9;
-  border-radius: 6px;
-  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--borda-forte);
+  background: var(--superficie);
+  color: var(--texto);
+  border-radius: var(--raio-controle);
+  padding: 0.45rem 0.9rem;
   cursor: pointer;
   font: inherit;
+  font-weight: 550;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 60ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: #f2f3f5;
+  border-color: var(--texto-fraco);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.9rem;
 }
 
 th,
 td {
   text-align: left;
-  padding: 0.55rem 0.5rem;
-  border-bottom: 1px solid #eceef1;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover td {
+  background: #fafbfc;
 }
 
 th {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--borda-forte);
+}
+
+td {
+  color: var(--texto);
+}
+
+td.codigo {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-suave);
 }
 
 .aviso {
   margin: 0;
-  color: #6b7280;
+  padding: 0.75rem 0;
+  color: var(--texto-suave);
 }
 
 .aviso.erro {
-  color: #b42318;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #f0c9c7;
+  border-radius: var(--raio-controle);
+  background: var(--perigo-suave);
+  color: var(--perigo);
+  font-size: 0.88rem;
 }
